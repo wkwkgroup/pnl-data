@@ -45,13 +45,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ETF Performance" />
 
-  <!-- Custom SVG Favicon & Dynamic PNG Apple Touch Icon + Android PWA Manifest -->
+  <!-- Static Inline PNG & SVG Icons for Immediate iOS Safari Tab Switcher & Home Screen Recognition -->
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111312'/%3E%3Cpath d='M14 43 L26 31 L34 37 L49 21' fill='none' stroke='%2322C55E' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M38 21 H49 V32' fill='none' stroke='%2322C55E' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="dynamicManifest" rel="manifest" href="" />
+  <link id="staticPngFavicon" rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAABmJLR0QA/wD/AP+gvaeTAAAEK0lEQVR4nO3dQU4bQRiG4a8p7AgH4BAcAIlDcAAkDsABkDgAB0DiAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkAAgAA/wE7xQIFf+f3eAAAAABJRU5ErkJggg==" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAABmJLR0QA/wD/AP+gvaeTAAADz0lEQVR4nO3dQU4bQRiG4a8p7AgH4BAcAIlDcAAkDsABkDgAB0DiAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkDgAAQOQOAABA5A4AAEDkAAgAA/wE7xQIFf+f3eAAAAABJRU5ErkJggg==" />
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Performance%20-%20ETF%20Portfolio%20P%26L%20Tracker%22%2C%22short_name%22%3A%22ETF%20Performance%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111312%22%2C%22theme_color%22%3A%22%23111312%22%7D" />
 
   <script>
-    /* Generate High-Res PNG Icons (180x180 iOS & 512x512 Android) + Dynamic Web App Manifest */
+    /* Upgrade High-Res PNG Icons (180x180 iOS & 512x512 Android) + Dynamic Web App Manifest */
     (function generateAppIconsAndManifest() {
       try {
         function renderPngIcon(size) {
@@ -107,18 +108,8 @@
           const appleLink = document.getElementById('dynamicAppleTouchIcon');
           if (appleLink) appleLink.setAttribute('href', icon180);
 
-          // Add standard apple-touch-icon without sizes attribute for older iOS Safari versions
-          const appleFallback = document.createElement('link');
-          appleFallback.rel = 'apple-touch-icon';
-          appleFallback.href = icon180;
-          document.head.appendChild(appleFallback);
-
-          const pngFav = document.createElement('link');
-          pngFav.rel = 'icon';
-          pngFav.type = 'image/png';
-          pngFav.sizes = '192x192';
-          pngFav.href = icon192 || icon180;
-          document.head.appendChild(pngFav);
+          const pngFav = document.getElementById('staticPngFavicon');
+          if (pngFav) pngFav.setAttribute('href', icon192 || icon180);
         }
 
         // Inject Dynamic Web App Manifest for Android Chrome / Edge Install & Home Screen Icon
@@ -145,7 +136,7 @@
           if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
         }
       } catch (err) {
-        /* Fallback silently to inline SVG favicon */
+        /* Fallback silently to static inline icons */
       }
     })();
   </script>
