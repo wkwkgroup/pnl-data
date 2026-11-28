@@ -1312,6 +1312,7 @@
               <div class="min-w-0">
                 <span id="loadedRowsBadge" class="text-[11px] font-semibold text-[#F3F4F6] block [font-variant-numeric:tabular-nums]">0 baris termuat</span>
                 <span id="loadedSyncMetaText" class="text-[10px] text-[#8E9591] block truncate">Siap sinkronisasi</span>
+                <span id="loadedTimestampText" class="text-[10px] font-medium text-[#22C55E] block truncate mt-0.5 [font-variant-numeric:tabular-nums]">Dimuat: -</span>
               </div>
               <button
                 id="btnSaveSyncUrl"
@@ -1588,6 +1589,7 @@
       const CONFIG = Object.freeze({
         STORAGE_KEY: 'etf_portfolio_pnl_tracker_v1',
         APPS_SCRIPT_URL_KEY: 'etf_portfolio_apps_script_url_v1',
+        LAST_LOADED_AT_KEY: 'etf_portfolio_last_loaded_at_v1',
         PRIVACY_MODE_KEY: 'etf_portfolio_privacy_mode_v1',
         THEME_MODE_KEY: 'etf_portfolio_theme_mode_v1',
         USD_IDR_RATE_KEY: 'etf_portfolio_usd_idr_rate_v1',
@@ -1656,6 +1658,7 @@
         theme: 'DARK',
         privacyHidden: false,
         entries: [],
+        lastLoadedAt: '',
         quickTopupDirection: 'DEPOSIT',
         calMonth: 10,
         calYear: 2026,
@@ -1820,6 +1823,7 @@
         permanentScriptEndpointLabel: $('permanentScriptEndpointLabel'),
         loadedRowsBadge: $('loadedRowsBadge'),
         loadedSyncMetaText: $('loadedSyncMetaText'),
+        loadedTimestampText: $('loadedTimestampText'),
         btnSaveSyncUrl: $('btnSaveSyncUrl'),
         btnThemeDark: $('btnThemeDark'),
         btnThemeLight: $('btnThemeLight'),
@@ -1888,6 +1892,16 @@
           const mon = LOCALE.MONTHS_SHORT[dt.getMonth()];
           const yr = String(dt.getFullYear()).slice(-2);
           return `${day} ${mon} ${yr}`;
+        },
+
+        formatDateTimeWithSeconds(dateObj = new Date()) {
+          const day = String(dateObj.getDate()).padStart(2, '0');
+          const mon = LOCALE.MONTHS_SHORT[dateObj.getMonth()];
+          const yr = String(dateObj.getFullYear()).slice(-2);
+          const hrs = String(dateObj.getHours()).padStart(2, '0');
+          const mins = String(dateObj.getMinutes()).padStart(2, '0');
+          const secs = String(dateObj.getSeconds()).padStart(2, '0');
+          return `${day} ${mon} ${yr}, ${hrs}:${mins}:${secs}`;
         },
 
         formatMonthLabel(ymStr) {
@@ -2136,6 +2150,15 @@
           }
         },
 
+        setLastLoadedTimestamp(dateObj = new Date()) {
+          const formatted = DateUtils.formatDateTimeWithSeconds(dateObj);
+          state.lastLoadedAt = formatted;
+          try {
+            localStorage.setItem(CONFIG.LAST_LOADED_AT_KEY, formatted);
+          } catch (e) {}
+          return formatted;
+        },
+
         updateCloudStatusUI(status, customLabel) {
           const url = this.getScriptUrl();
           const rowCount = state.entries.length;
@@ -2149,6 +2172,16 @@
             DOM.loadedSyncMetaText.textContent = status === 'syncing'
               ? 'Sedang mengambil data terbaru dari Google Sheets...'
               : `Rentang: ${rangeSummary}`;
+          }
+          if (DOM.loadedTimestampText) {
+            if (status === 'syncing') {
+              DOM.loadedTimestampText.textContent = 'Memuat data...';
+              DOM.loadedTimestampText.className = 'text-[10px] font-medium text-amber-400 block truncate mt-0.5 [font-variant-numeric:tabular-nums]';
+            } else {
+              const loadedLabel = state.lastLoadedAt || 'Belum pernah dimuat dari cloud';
+              DOM.loadedTimestampText.textContent = `Dimuat: ${loadedLabel}`;
+              DOM.loadedTimestampText.className = `text-[10px] font-medium ${state.lastLoadedAt ? 'text-[#22C55E]' : 'text-[#8E9591]'} block truncate mt-0.5 [font-variant-numeric:tabular-nums]`;
+            }
           }
           if (DOM.permanentScriptEndpointLabel && url) {
             DOM.permanentScriptEndpointLabel.textContent = url.length > 42 ? `${url.slice(0, 32)}...${url.slice(-10)}` : url;
@@ -2229,6 +2262,8 @@
             }
 
             if (data && Array.isArray(data.entries)) {
+              const loadedTimeStr = this.setLastLoadedTimestamp(new Date());
+
               if (data.entries.length > 0) {
                 state.entries = data.entries
                   .map((item) => ({
@@ -2261,9 +2296,9 @@
                   Toast.show({
                     type: 'success',
                     title: `${state.entries.length} Data Berhasil Dimuat`,
-                    badge: `${state.entries.length} baris`,
-                    subtitle: `${DateUtils.formatDisplay(latest.date)} • Saldo ${FormatUtils.maskIfPrivate(FormatUtils.currency(latest.equity))} (${FormatUtils.maskIfPrivate(FormatUtils.currency(netReturn, true))})`,
-                    duration: 3000
+                    badge: loadedTimeStr.split(', ')[1] || `${state.entries.length} baris`,
+                    subtitle: `Dimuat ${loadedTimeStr} • Saldo ${FormatUtils.maskIfPrivate(FormatUtils.currency(latest.equity))}`,
+                    duration: 3200
                   });
                 }
               } else {
@@ -2272,7 +2307,8 @@
                   Toast.show({
                     type: 'warning',
                     title: 'Spreadsheet Masih Kosong (0 Data)',
-                    subtitle: 'Belum ada baris data tersimpan di Google Sheets',
+                    badge: loadedTimeStr.split(', ')[1] || '',
+                    subtitle: `Dimuat ${loadedTimeStr} • Belum ada data di cloud`,
                     duration: 3000
                   });
                 }
@@ -2313,6 +2349,7 @@
         loadLocal() {
           try {
             state.privacyHidden = localStorage.getItem(CONFIG.PRIVACY_MODE_KEY) === 'true';
+            state.lastLoadedAt = localStorage.getItem(CONFIG.LAST_LOADED_AT_KEY) || '';
             const savedTheme = localStorage.getItem(CONFIG.THEME_MODE_KEY);
             if (savedTheme === 'LIGHT' || savedTheme === 'DARK') state.theme = savedTheme;
 
@@ -3995,75 +4032,82 @@
             type: 'success',
             title: 'Backup JSON Diunduh',
             badge: `${state.entries.length} baris`,
-            subtitle: 'Simpan file cadangan ini di tempat aman'
+            subtitle: 'Simpan file cadangan di tempat aman'
           });
         });
 
         // Import Backup JSON (PIN Protected)
         DOM.inputImportJson.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
+          const file = e.target.files[0];
           if (!file) return;
-
           const reader = new FileReader();
-          reader.onload = (evt) => {
+          reader.onload = (ev) => {
             try {
-              const parsed = JSON.parse(evt.target.result);
-              if (Array.isArray(parsed.entries)) {
-                SecurityGuard.requirePin('Timpa data saat ini dengan file Backup JSON', () => {
-                  state.entries = parsed.entries
-                    .filter((item) => item && item.date && !isNaN(Number(item.equity)))
-                    .map((item) => ({
-                      date: DateUtils.normalizeToISO(item.date),
-                      equity: Number(item.equity),
-                      netFlow: Number(item.netFlow) || 0,
-                      note: item.note ? String(item.note).slice(0, 60) : ''
-                    }))
-                    .filter((item) => item.date);
-                  StorageService.saveLocal();
-                  Renderer.renderAll();
-                  ModalController.closeSettingsModal();
-                  Toast.show({
-                    type: 'success',
-                    title: 'Backup JSON Dipulihkan',
-                    badge: `${state.entries.length} baris`,
-                    subtitle: 'Data berhasil dipulihkan & disinkronkan ke cloud'
-                  });
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.entries)) throw new Error('Invalid backup structure');
+
+              const restoredEntries = parsed.entries
+                .map((item) => ({
+                  date: DateUtils.normalizeToISO(item.date),
+                  equity: Number(item.equity),
+                  netFlow: Number(item.netFlow) || 0,
+                  note: item.note ? String(item.note).slice(0, 60) : ''
+                }))
+                .filter((item) => item.date && !isNaN(item.equity));
+
+              const restoredRate = Number(parsed.usdIdrRate);
+              const restoredCurrency = parsed.currency === 'USD' ? 'USD' : 'IDR';
+
+              SecurityGuard.requirePin('Pulihkan data dari file Backup JSON', () => {
+                if (!isNaN(restoredRate) && restoredRate > 0) UIController.setUsdIdrRate(restoredRate, true);
+                state.currency = restoredCurrency;
+                state.entries = restoredEntries;
+                StorageService.saveLocal();
+                Renderer.renderAll();
+                ModalController.closeSettingsModal();
+                Toast.show({
+                  type: 'success',
+                  title: 'Backup JSON Dipulihkan',
+                  badge: `${state.entries.length} baris`,
+                  subtitle: 'Seluruh data portofolio berhasil dimuat'
                 });
-              } else {
-                Toast.show({ type: 'error', title: 'Format JSON Salah', subtitle: 'Struktur file backup tidak dikenali' });
-              }
+              });
             } catch (err) {
-              Toast.show({ type: 'error', title: 'Gagal Membaca File', subtitle: 'Pastikan file berformat .json yang valid' });
+              Toast.show({ type: 'error', title: 'File JSON Tidak Valid', subtitle: 'Pastikan memilih file backup aplikasi yang benar' });
+            } finally {
+              DOM.inputImportJson.value = '';
             }
           };
           reader.readAsText(file);
-          e.target.value = '';
+        });
+
+        // Auto-sync when returning to tab or reconnecting online
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && StorageService.getScriptUrl()) {
+            StorageService.pullFromCloud(true);
+          }
+        });
+        window.addEventListener('online', () => {
+          if (StorageService.getScriptUrl()) StorageService.pullFromCloud(true);
         });
       }
 
-      function initApp() {
-        StorageService.loadLocal();
-        if (state.entries.length > 0) {
-          const latestDt = DateUtils.parseISO(state.entries[state.entries.length - 1].date);
-          state.heatmapYear = latestDt.getFullYear();
-          state.heatmapMonth = latestDt.getMonth();
-        }
-        bindEventListeners();
-        Renderer.renderAll();
-
-        if (StorageService.getScriptUrl()) {
-          StorageService.pullFromCloud(true);
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-              StorageService.pullFromCloud(true);
-            }
-          });
-        } else {
-          StorageService.updateCloudStatusUI('idle');
-        }
+      /* ========================================================================
+         INITIALIZE APPLICATION
+         ======================================================================== */
+      StorageService.loadLocal();
+      SecurityGuard.updateBadgeUI();
+      if (state.entries.length > 0) {
+        const latestDt = DateUtils.parseISO(state.entries[state.entries.length - 1].date);
+        state.heatmapYear = latestDt.getFullYear();
+        state.heatmapMonth = latestDt.getMonth();
       }
-
-      initApp();
+      bindEventListeners();
+      Renderer.renderAll();
+      StorageService.updateCloudStatusUI('idle');
+      if (StorageService.getScriptUrl()) {
+        StorageService.pullFromCloud(true);
+      }
     })();
   </script>
 </body>
