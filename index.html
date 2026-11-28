@@ -40,57 +40,110 @@
 
   <!-- ==================== PWA & MOBILE METADATA ==================== -->
   <meta name="theme-color" content="#111312" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ETF Performance" />
 
-  <!-- Custom SVG Favicon & Dynamic PNG Apple Touch Icon for iOS Safari -->
+  <!-- Custom SVG Favicon & Dynamic PNG Apple Touch Icon + Android PWA Manifest -->
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111312'/%3E%3Cpath d='M14 43 L26 31 L34 37 L49 21' fill='none' stroke='%2322C55E' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M38 21 H49 V32' fill='none' stroke='%2322C55E' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="dynamicManifest" rel="manifest" href="" />
 
   <script>
-    /* Generate High-Res PNG Touch Icon dynamically for iOS Home Screen */
-    (function generateAppIcons() {
+    /* Generate High-Res PNG Icons (180x180 iOS & 512x512 Android) + Dynamic Web App Manifest */
+    (function generateAppIconsAndManifest() {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        function renderPngIcon(size) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return '';
 
-        ctx.fillStyle = '#111312';
-        ctx.fillRect(0, 0, 180, 180);
-        ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(4, 4, 172, 172);
+          const scale = size / 180;
+          ctx.scale(scale, scale);
 
-        ctx.strokeStyle = '#22C55E';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(40, 122);
-        ctx.lineTo(74, 88);
-        ctx.lineTo(96, 104);
-        ctx.lineTo(138, 58);
-        ctx.stroke();
+          // Solid Dark Emerald Background (iOS requires opaque corners)
+          ctx.fillStyle = '#111312';
+          ctx.fillRect(0, 0, 180, 180);
 
-        ctx.beginPath();
-        ctx.moveTo(108, 58);
-        ctx.lineTo(138, 58);
-        ctx.lineTo(138, 88);
-        ctx.stroke();
+          // Subtle Emerald Inner Frame
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(6, 6, 168, 168);
 
-        const pngUrl = canvas.toDataURL('image/png');
-        const appleLink = document.getElementById('dynamicAppleTouchIcon');
-        if (appleLink) appleLink.setAttribute('href', pngUrl);
+          // Soft Glow Behind Trend Line
+          ctx.shadowColor = 'rgba(34, 197, 94, 0.45)';
+          ctx.shadowBlur = 12;
 
-        const pngFav = document.createElement('link');
-        pngFav.rel = 'icon';
-        pngFav.type = 'image/png';
-        pngFav.sizes = '64x64';
-        pngFav.href = pngUrl;
-        document.head.appendChild(pngFav);
+          // Upward ETF Trend Line
+          ctx.strokeStyle = '#22C55E';
+          ctx.lineWidth = 15;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(38, 124);
+          ctx.lineTo(74, 88);
+          ctx.lineTo(96, 104);
+          ctx.lineTo(140, 56);
+          ctx.stroke();
+
+          // Arrow Head
+          ctx.beginPath();
+          ctx.moveTo(108, 56);
+          ctx.lineTo(140, 56);
+          ctx.lineTo(140, 88);
+          ctx.stroke();
+
+          return canvas.toDataURL('image/png');
+        }
+
+        const icon180 = renderPngIcon(180);
+        const icon192 = renderPngIcon(192);
+        const icon512 = renderPngIcon(512);
+
+        if (icon180) {
+          const appleLink = document.getElementById('dynamicAppleTouchIcon');
+          if (appleLink) appleLink.setAttribute('href', icon180);
+
+          // Add standard apple-touch-icon without sizes attribute for older iOS Safari versions
+          const appleFallback = document.createElement('link');
+          appleFallback.rel = 'apple-touch-icon';
+          appleFallback.href = icon180;
+          document.head.appendChild(appleFallback);
+
+          const pngFav = document.createElement('link');
+          pngFav.rel = 'icon';
+          pngFav.type = 'image/png';
+          pngFav.sizes = '192x192';
+          pngFav.href = icon192 || icon180;
+          document.head.appendChild(pngFav);
+        }
+
+        // Inject Dynamic Web App Manifest for Android Chrome / Edge Install & Home Screen Icon
+        if (icon192 && icon512) {
+          const startUrl = window.location.href.split('#')[0];
+          const manifestObj = {
+            name: 'Performance - ETF Portfolio P&L Tracker',
+            short_name: 'ETF Performance',
+            description: 'Catatan dan analitik return portofolio ETF harian',
+            start_url: startUrl,
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#111312',
+            theme_color: '#111312',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('dynamicManifest');
+          if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
+        }
       } catch (err) {
         /* Fallback silently to inline SVG favicon */
       }
